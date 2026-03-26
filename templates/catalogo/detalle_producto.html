@@ -1,0 +1,238 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load reviews_extras %}
+
+{% block title %}{{ producto.nombre }} - Libre_Feria{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Imagen del Producto -->
+    <div class="col-md-6 mb-4">
+        <div class="card cyber-card">
+            {% if producto.imagen_url %}
+            <img src="{{ producto.imagen_url }}" class="card-img-top" alt="{{ producto.nombre }}">
+            {% else %}
+            <div class="card-img-top bg-cyber-dark d-flex align-items-center justify-content-center" style="height: 400px;">
+                <i class="bi bi-image text-cyber-cyan" style="font-size: 6rem;"></i>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Información del Producto -->
+    <div class="col-md-6">
+        <div class="mb-3">
+            <a href="{% url 'productos_por_categoria' producto.categoria.pk %}" class="badge bg-cyber-magenta text-decoration-none">
+                {{ producto.categoria.nombre }}
+            </a>
+        </div>
+        
+        <h1 class="text-cyber-cyan mb-3">{{ producto.nombre }}</h1>
+        
+        <p class="text-muted mb-4">{{ producto.descripcion }}</p>
+        
+        <div class="mb-4">
+            <span class="text-cyber-magenta fs-2 fw-bold">${{ producto.precio }}</span>
+        </div>
+        
+        <!-- Stock -->
+        <div class="mb-4">
+            {% if producto.stock == 0 %}
+                <span class="badge bg-danger fs-6">Agotado</span>
+            {% elif producto.stock_critico %}
+                <span class="badge bg-warning text-dark fs-6">¡Últimas {{ producto.stock }} unidades!</span>
+            {% else %}
+                <span class="badge bg-success fs-6">En Stock: {{ producto.stock }} disponibles</span>
+            {% endif %}
+        </div>
+        
+        <!-- Vendedor -->
+        {% if producto.vendedor %}
+        <div class="mb-4 p-3 bg-cyber-dark border border-cyber-cyan rounded">
+            <p class="mb-1 text-muted small">Vendedor:</p>
+            <p class="text-cyber-cyan mb-0">
+                <i class="bi bi-person-badge"></i> {{ producto.vendedor.get_full_name }}
+            </p>
+        </div>
+        {% endif %}
+        
+        <!-- Botones de Acción -->
+        {% if producto.stock > 0 %}
+        <form action="{% url 'agregar_al_carrito' producto.pk %}" method="post" class="mb-3">
+            {% csrf_token %}
+            <div class="row g-2">
+                <div class="col-4">
+                    <input type="number" name="cantidad" value="1" min="1" max="{{ producto.stock }}" 
+                           class="form-control bg-cyber-dark border-cyber-cyan text-cyber-cyan text-center">
+                </div>
+                <div class="col-8">
+                    <button type="submit" class="btn btn-cyber-magenta w-100">
+                        <i class="bi bi-cart-plus"></i> Agregar al Carrito
+                    </button>
+                </div>
+            </div>
+        </form>
+        {% else %}
+        <button class="btn btn-secondary w-100 mb-3" disabled>
+            <i class="bi bi-x-circle"></i> Sin Stock
+        </button>
+        {% endif %}
+        
+        <a href="{% url 'lista_productos' %}" class="btn btn-cyber w-100">
+            <i class="bi bi-arrow-left"></i> Volver al Catálogo
+        </a>
+    </div>
+</div>
+
+<!-- Productos Relacionados -->
+{% if productos_relacionados %}
+<section class="mt-5">
+    <h3 class="text-cyber-magenta mb-4">Productos Relacionados</h3>
+    <div class="row g-4">
+        {% for p in productos_relacionados %}
+        <div class="col-md-3">
+            <div class="card cyber-card h-100">
+                <div class="card-body">
+                    <h6 class="card-title text-cyber-cyan small">{{ p.nombre|truncatechars:40 }}</h6>
+                    <p class="card-text text-cyber-magenta fw-bold">${{ p.precio }}</p>
+                </div>
+                <div class="card-footer bg-transparent border-0">
+                    <a href="{% url 'detalle_producto' p.pk %}" class="btn btn-cyber btn-sm w-100">
+                        Ver
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- Sección de Reseñas -->
+<section class="mt-5">
+    <div class="card cyber-card">
+        <div class="card-header bg-cyber-dark border-bottom border-cyber-cyan">
+            <div class="row align-items-center">
+                <div class="col">
+                    <h3 class="text-cyber-magenta mb-0">
+                        <i class="bi bi-star"></i> Reseñas de Clientes
+                    </h3>
+                </div>
+                <div class="col-auto">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'crear_resena' producto.pk %}" class="btn btn-cyber-magenta btn-sm">
+                            <i class="bi bi-pencil"></i> Dejar Reseña
+                        </a>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn btn-cyber btn-sm">
+                            <i class="bi bi-box-arrow-in-right"></i> Login para Reseñar
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <!-- Resumen de Calificaciones -->
+            <div class="row mb-4">
+                <div class="col-md-4 text-center">
+                    {% get_resena_promedio producto as avg %}
+                    <div class="display-1 text-cyber-magenta">
+                        {{ avg|floatformat:1 }}
+                    </div>
+                    <div class="text-cyber-cyan mb-2">
+                        {% widthratio avg 5 5 as avg_stars %}
+                        {% for i in "12345"|make_list %}
+                            {% if forloop.counter <= avg_stars %}★{% else %}☆{% endif %}
+                        {% endfor %}
+                    </div>
+                    {% get_resena_count producto as count %}
+                    <p class="text-muted small">{{ count }} reseñas</p>
+                </div>
+                <div class="col-md-8">
+                    <!-- Distribución de calificaciones -->
+                    {% for i in "54321"|make_list %}
+                    <div class="d-flex align-items-center mb-1">
+                        <span class="text-cyber-cyan small me-2">{{ i }} ★</span>
+                        <div class="flex-grow-1 mx-2">
+                            <div class="progress" style="height: 8px;">
+                                {% get_resenas_por_calificacion producto forloop.counter as resenas_count %}
+                                {% get_resena_count producto as total %}
+                                {% if total > 0 %}
+                                    {% widthratio resenas_count total 100 as width %}
+                                {% else %}
+                                    {% widthratio 0 1 0 as width %}
+                                {% endif %}
+                                <div class="progress-bar bg-cyber-magenta" role="progressbar" style="width: {{ width }}%"></div>
+                            </div>
+                        </div>
+                        <span class="text-muted small">{{ resenas_count }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <hr class="border-cyber-cyan">
+            
+            <!-- Lista de Reseñas -->
+            {% get_resenas_aprobadas producto as resenas_aprobadas %}
+            {% if resenas_aprobadas.exists %}
+                <div class="row">
+                    {% for resena in resenas_aprobadas|slice:":5" %}
+                    <div class="col-md-6 mb-4">
+                        <div class="card bg-cyber-dark border border-cyber-cyan/30">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="text-cyber-cyan small">{{ resena.usuario.get_full_name }}</span>
+                                    <span class="text-muted small">{{ resena.fecha_creacion|date:"d/m/Y" }}</span>
+                                </div>
+                                
+                                <div class="text-cyber-magenta mb-2">
+                                    {% for i in "12345"|make_list %}
+                                        {% if forloop.counter <= resena.calificacion %}★{% else %}☆{% endif %}
+                                    {% endfor %}
+                                </div>
+                                
+                                <h5 class="text-white mb-2">{{ resena.titulo }}</h5>
+                                <p class="text-muted small mb-3">{{ resena.comentario|truncatechars:150 }}</p>
+                                
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <form action="{% url 'marcar_util' resena.pk %}" method="post" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-outline-info">
+                                            <i class="bi bi-hand-thumbs-up"></i> Útil ({{ resena.util }})
+                                        </button>
+                                    </form>
+                                    
+                                    {% if user.es_vendedor and producto.vendedor == user %}
+                                        <a href="{% url 'responder_resena' resena.pk %}" class="btn btn-sm btn-cyber">
+                                            <i class="bi bi-reply"></i> Responder
+                                        </a>
+                                    {% endif %}
+                                </div>
+                                
+                                {% if resena.respuestas.exists %}
+                                <div class="mt-3 p-2 bg-cyber-dark-blue border border-cyber-cyan/30 rounded">
+                                    <p class="text-muted small mb-1">
+                                        <i class="bi bi-person-badge text-cyber-magenta"></i> Respuesta del vendedor
+                                    </p>
+                                    {% for respuesta in resena.respuestas.all %}
+                                    <p class="text-cyber-cyan small mb-0">{{ respuesta.respuesta|truncatechars:100 }}</p>
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-4">
+                    <i class="bi bi-chat-square-text text-cyber-cyan" style="font-size: 3rem;"></i>
+                    <p class="text-muted mt-2">Aún no hay reseñas para este producto</p>
+                    <p class="text-muted small">¡Sé el primero en dejar una reseña!</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

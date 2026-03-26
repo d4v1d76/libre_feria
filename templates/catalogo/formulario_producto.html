@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ titulo }} - Libre_Feria{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card cyber-card">
+            <div class="card-body p-5">
+                <h2 class="text-cyber-magenta mb-4">
+                    <i class="bi bi-pencil"></i> {{ titulo }}
+                </h2>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="id_nombre" class="form-label text-cyber-cyan small">Nombre del Producto</label>
+                        {{ form.nombre }}
+                        {% if form.nombre.errors %}
+                            <div class="text-danger small">{{ form.nombre.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="id_descripcion" class="form-label text-cyber-cyan small">Descripción</label>
+                        {{ form.descripcion }}
+                        {% if form.descripcion.errors %}
+                            <div class="text-danger small">{{ form.descripcion.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="id_precio" class="form-label text-cyber-cyan small">Precio ($)</label>
+                            {{ form.precio }}
+                            {% if form.precio.errors %}
+                                <div class="text-danger small">{{ form.precio.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="id_stock" class="form-label text-cyber-cyan small">Stock</label>
+                            {{ form.stock }}
+                            {% if form.stock.errors %}
+                                <div class="text-danger small">{{ form.stock.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="id_categoria" class="form-label text-cyber-cyan small">Categoría</label>
+                            {{ form.categoria }}
+                            {% if form.categoria.errors %}
+                                <div class="text-danger small">{{ form.categoria.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="id_imagen_url" class="form-label text-cyber-cyan small">URL de Imagen (opcional)</label>
+                            {{ form.imagen_url }}
+                            {% if form.imagen_url.errors %}
+                                <div class="text-danger small">{{ form.imagen_url.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3 form-check">
+                        {{ form.activo }}
+                        <label class="form-check-label text-cyber-cyan small" for="id_activo">
+                            Producto activo (visible en el catálogo)
+                        </label>
+                    </div>
+                    
+                    <hr class="border-cyber-cyan my-4">
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-cyber-magenta">
+                            <i class="bi bi-check-circle"></i> Guardar Producto
+                        </button>
+                        <a href="{% url 'lista_productos' %}" class="btn btn-cyber">
+                            <i class="bi bi-x-circle"></i> Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

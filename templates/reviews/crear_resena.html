@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}Dejar Reseña - {{ producto.nombre }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card cyber-card">
+            <div class="card-body p-5">
+                <h2 class="text-cyber-magenta mb-4">
+                    <i class="bi bi-star"></i> Dejar Reseña
+                </h2>
+                
+                <!-- Producto -->
+                <div class="mb-4 p-3 bg-cyber-dark border border-cyber-cyan rounded">
+                    <h4 class="text-cyber-cyan mb-1">{{ producto.nombre }}</h4>
+                    <p class="text-cyber-magenta mb-0">${{ producto.precio }}</p>
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="id_calificacion" class="form-label text-cyber-cyan small">
+                            Calificación
+                        </label>
+                        <select name="calificacion" id="id_calificacion" class="form-select bg-cyber-dark border-cyber-cyan text-cyber-cyan" required>
+                            <option value="">Selecciona...</option>
+                            <option value="5">★★★★★ - Excelente</option>
+                            <option value="4">★★★★☆ - Muy bueno</option>
+                            <option value="3">★★★☆☆ - Bueno</option>
+                            <option value="2">★★☆☆☆ - Regular</option>
+                            <option value="1">★☆☆☆☆ - Malo</option>
+                        </select>
+                        {% if form.calificacion.errors %}
+                            <div class="text-danger small">{{ form.calificacion.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="id_titulo" class="form-label text-cyber-cyan small">
+                            Título de la reseña
+                        </label>
+                        {{ form.titulo }}
+                        {% if form.titulo.errors %}
+                            <div class="text-danger small">{{ form.titulo.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="id_comentario" class="form-label text-cyber-cyan small">
+                            Tu comentario
+                        </label>
+                        {{ form.comentario }}
+                        {% if form.comentario.errors %}
+                            <div class="text-danger small">{{ form.comentario.errors.0 }}</div>
+                        {% endif %}
+                        <small class="text-muted">
+                            <i class="bi bi-info-circle"></i> Cuéntanos tu experiencia con el producto
+                        </small>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-cyber-magenta">
+                            <i class="bi bi-check-circle"></i> Publicar Reseña
+                        </button>
+                        <a href="{% url 'detalle_producto' producto.pk %}" class="btn btn-cyber">
+                            <i class="bi bi-x-circle"></i> Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

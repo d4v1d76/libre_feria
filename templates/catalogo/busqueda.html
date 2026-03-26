@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}Búsqueda{% if query %}: {{ query }}{% endif %} - Libre_Feria{% endblock %}
+
+{% block content %}
+<h1 class="text-cyber-magenta mb-4">
+    <i class="bi bi-search"></i> Búsqueda
+    {% if query %}
+        <span class="text-cyber-cyan">: "{{ query }}"</span>
+    {% endif %}
+</h1>
+
+<!-- Buscador -->
+<form action="{% url 'buscar_productos' %}" method="GET" class="row g-2 mb-4">
+    <div class="col-md-8">
+        <input type="text" name="q" class="form-control bg-cyber-dark border-cyber-cyan text-cyber-cyan" 
+               placeholder="Buscar productos..." value="{{ query }}" required>
+    </div>
+    <div class="col-md-4">
+        <button type="submit" class="btn btn-cyber w-100">
+            <i class="bi bi-search"></i> Buscar
+        </button>
+    </div>
+</form>
+
+{% if query %}
+    {% if productos %}
+        <p class="text-muted mb-4">
+            <i class="bi bi-info-circle"></i> Se encontraron {{ productos.count }} resultado(s) para "{{ query }}"
+        </p>
+        
+        <div class="row g-4">
+            {% for producto in productos %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card cyber-card h-100">
+                    {% if producto.imagen_url %}
+                    <img src="{{ producto.imagen_url }}" class="card-img-top" alt="{{ producto.nombre }}">
+                    {% else %}
+                    <div class="card-img-top bg-cyber-dark d-flex align-items-center justify-content-center" style="height: 200px;">
+                        <i class="bi bi-image text-cyber-cyan" style="font-size: 4rem;"></i>
+                    </div>
+                    {% endif %}
+                    <div class="card-body">
+                        <span class="badge bg-cyber-magenta mb-2">{{ producto.categoria.nombre }}</span>
+                        <h5 class="card-title text-cyber-cyan">{{ producto.nombre }}</h5>
+                        <p class="card-text text-muted small">{{ producto.descripcion|truncatechars:100 }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-cyber-magenta fs-4 fw-bold">${{ producto.precio }}</span>
+                            {% if producto.stock == 0 %}
+                                <span class="badge bg-danger">Sin Stock</span>
+                            {% elif producto.stock_critico %}
+                                <span class="badge bg-warning text-dark">Últimas {{ producto.stock }}</span>
+                            {% else %}
+                                <span class="badge bg-success">Stock: {{ producto.stock }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent border-0">
+                        <a href="{% url 'detalle_producto' producto.pk %}" class="btn btn-cyber btn-sm w-100">
+                            <i class="bi bi-eye"></i> Ver Detalle
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-cyber text-center py-5">
+            <i class="bi bi-search" style="font-size: 4rem;"></i>
+            <h3 class="text-cyber-magenta mt-3">No se encontraron resultados</h3>
+            <p class="text-muted mb-3">
+                No hay productos que coincidan con "{{ query }}"
+            </p>
+            <p class="small">
+                Sugerencias:<br>
+                • Revisa la ortografía<br>
+                • Usa términos más generales<br>
+                • Intenta con otra categoría
+            </p>
+        </div>
+    {% endif %}
+{% else %}
+    <div class="text-center py-5">
+        <i class="bi bi-search text-cyber-cyan" style="font-size: 6rem;"></i>
+        <h2 class="text-cyber-magenta mt-4">Buscar Productos</h2>
+        <p class="text-muted mb-4">Ingresa un término de búsqueda para encontrar productos</p>
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}Responder Reseña - Libre_Feria{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card cyber-card">
+            <div class="card-body p-5">
+                <h2 class="text-cyber-magenta mb-4">
+                    <i class="bi bi-reply"></i> Responder a Reseña
+                </h2>
+                
+                <!-- Reseña Original -->
+                <div class="mb-4 p-3 bg-cyber-dark border border-cyber-cyan rounded">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-cyber-cyan">{{ resena.usuario.get_full_name }}</span>
+                        <span class="text-cyber-magenta">
+                            {% for i in "12345"|make_list %}
+                                {% if forloop.counter <= resena.calificacion %}★{% else %}☆{% endif %}
+                            {% endfor %}
+                        </span>
+                    </div>
+                    <h5 class="text-white mb-1">{{ resena.titulo }}</h5>
+                    <p class="text-muted small mb-0">{{ resena.comentario|truncatechars:200 }}</p>
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-4">
+                        <label for="id_respuesta" class="form-label text-cyber-cyan small">
+                            Tu respuesta
+                        </label>
+                        {{ form.respuesta }}
+                        {% if form.respuesta.errors %}
+                            <div class="text-danger small">{{ form.respuesta.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-cyber-magenta">
+                            <i class="bi bi-check-circle"></i> Publicar Respuesta
+                        </button>
+                        <a href="{% url 'detalle_producto' resena.producto.pk %}" class="btn btn-cyber">
+                            <i class="bi bi-x-circle"></i> Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

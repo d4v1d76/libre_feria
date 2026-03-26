@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block title %}Crear Pedido - Libre_Feria{% endblock %}
+
+{% block content %}
+<h1 class="text-cyber-magenta mb-4">
+    <i class="bi bi-bag-check"></i> Finalizar Compra
+</h1>
+
+<div class="row">
+    <!-- Formulario de Envío -->
+    <div class="col-lg-8">
+        <div class="card cyber-card mb-4">
+            <div class="card-body">
+                <h3 class="text-cyber-cyan mb-4">
+                    <i class="bi bi-geo-alt"></i> Información de Envío
+                </h3>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="id_direccion_envio" class="form-label text-cyber-cyan small">
+                            Dirección de Envío
+                        </label>
+                        {{ form.direccion_envio }}
+                        {% if form.direccion_envio.errors %}
+                            <div class="text-danger small">{{ form.direccion_envio.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="id_aceptar_terminos" name="aceptar_terminos" required>
+                        <label class="form-check-label text-cyber-cyan small" for="id_aceptar_terminos">
+                            Acepto los <a href="#" class="text-cyber-magenta">términos y condiciones</a> y la 
+                            <a href="#" class="text-cyber-magenta">política de privacidad</a>
+                        </label>
+                    </div>
+                    
+                    <hr class="border-cyber-cyan my-4">
+                    
+                    <h4 class="text-cyber-cyan mb-3">Resumen del Pedido</h4>
+                    
+                    {% for item in items %}
+                    <div class="row mb-2 pb-2 border-bottom border-cyber-cyan">
+                        <div class="col-6">
+                            <span class="text-cyber-cyan">{{ item.cantidad }}x {{ item.id_producto.nombre }}</span>
+                        </div>
+                        <div class="col-6 text-end">
+                            <span class="text-cyber-magenta">${{ item.subtotal }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    
+                    <div class="row mt-3">
+                        <div class="col-6">
+                            <span class="text-cyber-cyan fs-5">Total a Pagar:</span>
+                        </div>
+                        <div class="col-6 text-end">
+                            <span class="text-cyber-magenta fs-3 fw-bold">${{ total }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="submit" class="btn btn-cyber-magenta btn-lg">
+                            <i class="bi bi-check-circle"></i> Confirmar Pedido
+                        </button>
+                        <a href="{% url 'ver_carrito' %}" class="btn btn-cyber">
+                            <i class="bi bi-arrow-left"></i> Volver al Carrito
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Información Adicional -->
+    <div class="col-lg-4">
+        <div class="card cyber-card">
+            <div class="card-body">
+                <h5 class="text-cyber-cyan mb-3">
+                    <i class="bi bi-info-circle"></i> Información
+                </h5>
+                
+                <ul class="list-unstyled text-muted small">
+                    <li class="mb-2">
+                        <i class="bi bi-check text-success"></i> Envío gratis en todos los pedidos
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check text-success"></i> Despacho en 24-48 horas hábiles
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check text-success"></i> Pago contra entrega disponible
+                    </li>
+                    <li class="mb-2">
+                        <i class="bi bi-check text-success"></i> Garantía de satisfacción
+                    </li>
+                </ul>
+                
+                <hr class="border-cyber-cyan">
+                
+                <p class="text-muted small mb-0">
+                    Una vez confirmado, recibirás un email con los detalles de tu pedido.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

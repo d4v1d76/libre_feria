@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - Libre_Feria{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-4">
+        <div class="card cyber-card">
+            <div class="card-body p-5">
+                <h2 class="text-center text-cyber-magenta mb-4">
+                    <i class="bi bi-box-arrow-in-right"></i> Iniciar Sesión
+                </h2>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="id_username" class="form-label text-cyber-cyan small">Email</label>
+                        {{ form.username }}
+                        {% if form.username.errors %}
+                            <div class="text-danger small">{{ form.username.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="id_password" class="form-label text-cyber-cyan small">Contraseña</label>
+                        {{ form.password }}
+                        {% if form.password.errors %}
+                            <div class="text-danger small">{{ form.password.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-cyber">
+                            {{ form.non_field_errors.0 }}
+                        </div>
+                    {% endif %}
+                    
+                    <div class="mb-3 text-end">
+                        <a href="{% url 'password_reset' %}" class="text-muted small">
+                            ¿Olvidaste tu contraseña?
+                        </a>
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-cyber-magenta">
+                            <i class="bi bi-box-arrow-in-right"></i> Ingresar
+                        </button>
+                    </div>
+                </form>
+                
+                <hr class="border-cyber-cyan my-4">
+                
+                <div class="text-center">
+                    <p class="text-muted small mb-2">¿No tienes cuenta?</p>
+                    <a href="{% url 'registro' %}" class="text-cyber-cyan">
+                        Registrarse gratis
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

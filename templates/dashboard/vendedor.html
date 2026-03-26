@@ -1,0 +1,260 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard Vendedor - Libre_Feria{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 class="text-cyber-magenta">
+        <i class="bi bi-speedometer2"></i> Dashboard de Vendedor
+    </h1>
+    <p class="text-muted">
+        Bienvenido/a {{ user.get_full_name }} - Resumen de tu actividad comercial
+    </p>
+</div>
+
+<!-- Filtro de Fecha -->
+<div class="card cyber-card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3 align-items-center">
+            <div class="col-auto">
+                <label class="text-cyber-cyan small">Período:</label>
+            </div>
+            <div class="col-auto">
+                <select name="dias" class="form-select bg-cyber-dark border-cyber-cyan text-cyber-cyan" onchange="this.form.submit()">
+                    <option value="7" {% if dias == "7" %}selected{% endif %}>Últimos 7 días</option>
+                    <option value="30" {% if dias == "30" %}selected{% endif %}>Últimos 30 días</option>
+                    <option value="90" {% if dias == "90" %}selected{% endif %}>Últimos 90 días</option>
+                    <option value="365" {% if dias == "365" %}selected{% endif %}>Último año</option>
+                </select>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Tarjetas de Estadísticas -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card cyber-card">
+            <div class="card-body text-center">
+                <i class="bi bi-box text-cyber-cyan" style="font-size: 2rem;"></i>
+                <h3 class="text-cyber-magenta mt-2">{{ total_productos }}</h3>
+                <p class="text-muted small mb-0">Productos Activos</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card cyber-card">
+            <div class="card-body text-center">
+                <i class="bi bi-boxes text-cyber-cyan" style="font-size: 2rem;"></i>
+                <h3 class="text-cyber-magenta mt-2">{{ total_stock }}</h3>
+                <p class="text-muted small mb-0">Stock Total</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card cyber-card border-warning">
+            <div class="card-body text-center">
+                <i class="bi bi-exclamation-triangle text-warning" style="font-size: 2rem;"></i>
+                <h3 class="text-warning mt-2">{{ stock_critico }}</h3>
+                <p class="text-muted small mb-0">Stock Crítico</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card cyber-card">
+            <div class="card-body text-center">
+                <i class="bi bi-cart-check text-success" style="font-size: 2rem;"></i>
+                <h3 class="text-success mt-2">{{ ventas_periodo }}</h3>
+                <p class="text-muted small mb-0">Ventas (período)</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Ventas y Ganancias -->
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="card cyber-card">
+            <div class="card-header bg-cyber-dark border-bottom border-cyber-cyan">
+                <h5 class="text-cyber-magenta mb-0">
+                    <i class="bi bi-cash-stack"></i> Total Vendido
+                </h5>
+            </div>
+            <div class="card-body text-center">
+                <h2 class="display-4 text-cyber-cyan">${{ total_vendido|floatformat:0 }}</h2>
+                <p class="text-muted">en el período seleccionado</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card cyber-card">
+            <div class="card-header bg-cyber-dark border-bottom border-success">
+                <h5 class="text-success mb-0">
+                    <i class="bi bi-piggy-bank"></i> Ganancias Estimadas
+                </h5>
+            </div>
+            <div class="card-body text-center">
+                <h2 class="display-4 text-success">${{ ganancias|floatformat:0 }}</h2>
+                <p class="text-muted">70% del total vendido</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Productos Más Vendidos -->
+<div class="card cyber-card mb-4">
+    <div class="card-header bg-cyber-dark border-bottom border-cyber-cyan">
+        <h5 class="text-cyber-magenta mb-0">
+            <i class="bi bi-trophy"></i> Productos Más Vendidos
+        </h5>
+    </div>
+    <div class="card-body">
+        {% if productos_mas_vendidos %}
+        <div class="table-responsive">
+            <table class="table table-dark">
+                <thead>
+                    <tr>
+                        <th class="text-cyber-cyan">Producto</th>
+                        <th class="text-cyber-cyan">Precio</th>
+                        <th class="text-cyber-cyan">Vendidos</th>
+                        <th class="text-cyber-cyan">Ingresos</th>
+                        <th class="text-cyber-cyan">Stock</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for producto in productos_mas_vendidos %}
+                    <tr>
+                        <td class="text-cyber-cyan">{{ producto.nombre|truncatechars:30 }}</td>
+                        <td>${{ producto.precio }}</td>
+                        <td><span class="badge bg-success">{{ producto.total_vendido }}</span></td>
+                        <td class="text-cyber-magenta">${{ producto.total_ingresos|floatformat:0 }}</td>
+                        <td>
+                            {% if producto.stock == 0 %}
+                                <span class="badge bg-danger">0</span>
+                            {% elif producto.stock < 5 %}
+                                <span class="badge bg-warning text-dark">{{ producto.stock }}</span>
+                            {% else %}
+                                <span class="badge bg-success">{{ producto.stock }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted text-center">No hay ventas registradas aún</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Reseñas Recientes -->
+<div class="card cyber-card mb-4">
+    <div class="card-header bg-cyber-dark border-bottom border-cyber-cyan">
+        <div class="row align-items-center">
+            <div class="col">
+                <h5 class="text-cyber-magenta mb-0">
+                    <i class="bi bi-star"></i> Reseñas Recientes
+                </h5>
+            </div>
+            <div class="col-auto">
+                <span class="badge bg-cyber-magenta">
+                    Promedio: {{ promedio_calificacion|floatformat:1 }} ★
+                </span>
+            </div>
+        </div>
+    </div>
+    <div class="card-body">
+        {% if resenas_recientes %}
+        <div class="row g-3">
+            {% for resena in resenas_recientes %}
+            <div class="col-md-6">
+                <div class="card bg-cyber-dark border border-cyber-cyan/30">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-cyber-cyan small">{{ resena.usuario.get_full_name }}</span>
+                            <span class="text-cyber-magenta">
+                                {% for i in "12345"|make_list %}
+                                    {% if forloop.counter <= resena.calificacion %}★{% else %}☆{% endif %}
+                                {% endfor %}
+                            </span>
+                        </div>
+                        <h6 class="text-white mb-1">{{ resena.titulo }}</h6>
+                        <p class="text-muted small mb-2">{{ resena.comentario|truncatechars:80 }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-muted small">{{ resena.fecha_creacion|date:"d/m/Y" }}</span>
+                            <span class="badge bg-info">{{ resena.util }} útiles</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted text-center">No hay reseñas aún</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Últimos Pedidos -->
+<div class="card cyber-card">
+    <div class="card-header bg-cyber-dark border-bottom border-cyber-cyan">
+        <div class="row align-items-center">
+            <div class="col">
+                <h5 class="text-cyber-magenta mb-0">
+                    <i class="bi bi-bag"></i> Últimos Pedidos
+                </h5>
+            </div>
+            <div class="col-auto">
+                <a href="{% url 'exportar_pedidos_csv' %}" class="btn btn-cyber btn-sm">
+                    <i class="bi bi-file-earmark-spreadsheet"></i> Exportar CSV
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="card-body">
+        {% if ultimos_pedidos %}
+        <div class="table-responsive">
+            <table class="table table-dark">
+                <thead>
+                    <tr>
+                        <th class="text-cyber-cyan">Número</th>
+                        <th class="text-cyber-cyan">Cliente</th>
+                        <th class="text-cyber-cyan">Fecha</th>
+                        <th class="text-cyber-cyan">Estado</th>
+                        <th class="text-cyber-cyan">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for pedido in ultimos_pedidos %}
+                    <tr>
+                        <td class="text-cyber-cyan">{{ pedido.numero_pedido }}</td>
+                        <td>{{ pedido.id_usuario.get_full_name }}</td>
+                        <td>{{ pedido.fecha_pedido|date:"d/m/Y H:i" }}</td>
+                        <td>
+                            {% if pedido.estado == 'pendiente' %}
+                                <span class="badge bg-warning text-dark">Pendiente</span>
+                            {% elif pedido.estado == 'confirmado' %}
+                                <span class="badge bg-info">Confirmado</span>
+                            {% elif pedido.estado == 'enviado' %}
+                                <span class="badge bg-primary">Enviado</span>
+                            {% elif pedido.estado == 'entregado' %}
+                                <span class="badge bg-success">Entregado</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-cyber-magenta">${{ pedido.total|floatformat:0 }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted text-center">No hay pedidos registrados</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

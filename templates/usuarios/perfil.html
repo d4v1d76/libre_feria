@@ -1,0 +1,179 @@
+{% extends 'base.html' %}
+
+{% block title %}Mi Perfil - Libre_Feria{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Sidebar con Avatar -->
+    <div class="col-lg-4 mb-4">
+        <div class="card cyber-card text-center">
+            <div class="card-body">
+                <div class="mb-3">
+                    {% if usuario.avatar %}
+                        <img src="{{ usuario.avatar.url }}" alt="{{ usuario.get_full_name }}" 
+                             class="rounded-circle border border-cyber-cyan" 
+                             style="width: 150px; height: 150px; object-fit: cover;">
+                    {% else %}
+                        <div class="rounded-circle bg-cyber-dark border border-cyber-cyan d-inline-flex align-items-center justify-content-center" 
+                             style="width: 150px; height: 150px;">
+                            <i class="bi bi-person-circle text-cyber-cyan" style="font-size: 5rem;"></i>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <h3 class="text-cyber-cyan mb-1">{{ usuario.get_full_name }}</h3>
+                <p class="text-muted small mb-2">{{ usuario.email }}</p>
+                
+                <span class="badge bg-cyber-magenta mb-3">
+                    <i class="bi bi-person-badge"></i> {{ usuario.get_rol_display }}
+                </span>
+                
+                {% if usuario.bio %}
+                <p class="text-muted small mt-3">{{ usuario.bio }}</p>
+                {% endif %}
+                
+                <hr class="border-cyber-cyan">
+                
+                <div class="d-grid gap-2">
+                    <a href="{% url 'editar_perfil' %}" class="btn btn-cyber btn-sm">
+                        <i class="bi bi-pencil"></i> Editar Perfil
+                    </a>
+                    <a href="{% url 'cambiar_avatar' %}" class="btn btn-cyber-magenta btn-sm">
+                        <i class="bi bi-image"></i> Cambiar Avatar
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Estadísticas -->
+        <div class="card cyber-card mt-4">
+            <div class="card-body">
+                <h5 class="text-cyber-cyan mb-3">
+                    <i class="bi bi-graph-up"></i> Estadísticas
+                </h5>
+                
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Pedidos:</span>
+                    <span class="text-cyber-magenta fw-bold">{{ usuario.pedidos.count }}</span>
+                </div>
+                
+                {% if usuario.es_vendedor %}
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Productos:</span>
+                    <span class="text-cyber-magenta fw-bold">{{ usuario.productos_vendidos.count }}</span>
+                </div>
+                {% endif %}
+                
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Miembro desde:</span>
+                    <span class="text-cyber-cyan">{{ usuario.fecha_registro|date:"d/m/Y" }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Información Detallada -->
+    <div class="col-lg-8">
+        <div class="card cyber-card mb-4">
+            <div class="card-header bg-cyber-dark border-bottom border-cyber-cyan">
+                <h4 class="text-cyber-magenta mb-0">
+                    <i class="bi bi-person-lines-fill"></i> Información Personal
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted small">Nombre Completo</label>
+                        <p class="text-cyber-cyan mb-0">{{ usuario.get_full_name }}</p>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted small">Email</label>
+                        <p class="text-cyber-cyan mb-0">{{ usuario.email }}</p>
+                    </div>
+                    
+                    {% if usuario.telefono %}
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted small">Teléfono</label>
+                        <p class="text-cyber-cyan mb-0">{{ usuario.telefono }}</p>
+                    </div>
+                    {% endif %}
+                    
+                    {% if usuario.fecha_nacimiento %}
+                    <div class="col-md-6 mb-3">
+                        <label class="text-muted small">Fecha de Nacimiento</label>
+                        <p class="text-cyber-cyan mb-0">{{ usuario.fecha_nacimiento|date:"d/m/Y" }}</p>
+                    </div>
+                    {% endif %}
+                    
+                    {% if usuario.direccion %}
+                    <div class="col-12 mb-3">
+                        <label class="text-muted small">Dirección</label>
+                        <p class="text-cyber-cyan mb-0">{{ usuario.direccion }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Últimos Pedidos -->
+        {% if usuario.pedidos.exists %}
+        <div class="card cyber-card">
+            <div class="card-header bg-cyber-dark border-bottom border-cyber-cyan">
+                <h4 class="text-cyber-magenta mb-0">
+                    <i class="bi bi-bag"></i> Últimos Pedidos
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-dark">
+                        <thead>
+                            <tr>
+                                <th class="text-cyber-cyan">Número</th>
+                                <th class="text-cyber-cyan">Fecha</th>
+                                <th class="text-cyber-cyan">Estado</th>
+                                <th class="text-cyber-cyan">Total</th>
+                                <th class="text-cyber-cyan">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for pedido in usuario.pedidos.all|slice:":5" %}
+                            <tr>
+                                <td class="text-cyber-cyan">{{ pedido.numero_pedido }}</td>
+                                <td>{{ pedido.fecha_pedido|date:"d/m/Y" }}</td>
+                                <td>
+                                    {% if pedido.estado == 'pendiente' %}
+                                        <span class="badge bg-warning text-dark">Pendiente</span>
+                                    {% elif pedido.estado == 'confirmado' %}
+                                        <span class="badge bg-info">Confirmado</span>
+                                    {% elif pedido.estado == 'enviado' %}
+                                        <span class="badge bg-primary">Enviado</span>
+                                    {% elif pedido.estado == 'entregado' %}
+                                        <span class="badge bg-success">Entregado</span>
+                                    {% elif pedido.estado == 'cancelado' %}
+                                        <span class="badge bg-danger">Cancelado</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-cyber-magenta fw-bold">${{ pedido.total }}</td>
+                                <td>
+                                    <a href="{% url 'detalle_pedido' pedido.pk %}" class="btn btn-sm btn-cyber">
+                                        <i class="bi bi-eye"></i> Ver
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="text-center mt-3">
+                    <a href="{% url 'lista_pedidos' %}" class="btn btn-cyber">
+                        Ver Todos los Pedidos <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

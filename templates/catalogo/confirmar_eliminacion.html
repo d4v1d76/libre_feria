@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}Confirmar Eliminación - Libre_Feria{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card cyber-card border-cyber-magenta">
+            <div class="card-body p-5 text-center">
+                <i class="bi bi-exclamation-triangle text-cyber-magenta" style="font-size: 4rem;"></i>
+                
+                <h2 class="text-cyber-magenta mt-4 mb-3">
+                    ¿Eliminar Producto?
+                </h2>
+                
+                <p class="text-muted mb-4">
+                    Estás a punto de eliminar el siguiente producto:
+                </p>
+                
+                <div class="card bg-cyber-dark mb-4">
+                    <div class="card-body">
+                        <h4 class="text-cyber-cyan">{{ producto.nombre }}</h4>
+                        <p class="text-cyber-magenta fs-4">${{ producto.precio }}</p>
+                        <p class="text-muted small mb-0">Stock actual: {{ producto.stock }} unidades</p>
+                    </div>
+                </div>
+                
+                <div class="alert alert-cyber">
+                    <i class="bi bi-info-circle"></i>
+                    <p class="mb-0 small">
+                        Esta acción desactivará el producto del catálogo. 
+                        No se eliminará de la base de datos pero no será visible para los clientes.
+                    </p>
+                </div>
+                
+                <form method="post" class="mt-4">
+                    {% csrf_token %}
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-danger btn-lg">
+                            <i class="bi bi-trash"></i> Sí, Eliminar Producto
+                        </button>
+                        <a href="{% url 'detalle_producto' producto.pk %}" class="btn btn-cyber">
+                            <i class="bi bi-x-circle"></i> Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

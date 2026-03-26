@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}Categorías - Libre_Feria{% endblock %}
+
+{% block content %}
+<h1 class="text-cyber-magenta mb-4">
+    <i class="bi bi-tags"></i> Categorías
+</h1>
+
+<div class="row g-4">
+    {% for categoria in categorias %}
+    <div class="col-md-6 col-lg-4">
+        <a href="{% url 'productos_por_categoria' categoria.pk %}" class="text-decoration-none">
+            <div class="card cyber-card h-100">
+                <div class="card-body text-center p-5">
+                    <div class="mb-3">
+                        {% if categoria.nombre == 'Tecnología' %}
+                            <i class="bi bi-laptop text-cyber-cyan" style="font-size: 4rem;"></i>
+                        {% elif categoria.nombre == 'Hogar' %}
+                            <i class="bi bi-house text-cyber-cyan" style="font-size: 4rem;"></i>
+                        {% elif categoria.nombre == 'Deportes' %}
+                            <i class="bi bi-bicycle text-cyber-cyan" style="font-size: 4rem;"></i>
+                        {% elif categoria.nombre == 'Alimentos' %}
+                            <i class="bi bi-cup-straw text-cyber-cyan" style="font-size: 4rem;"></i>
+                        {% elif categoria.nombre == 'Libros' %}
+                            <i class="bi bi-book text-cyber-cyan" style="font-size: 4rem;"></i>
+                        {% elif categoria.nombre == 'Ropa' %}
+                            <i class="bi bi-shirt text-cyber-cyan" style="font-size: 4rem;"></i>
+                        {% elif categoria.nombre == 'Juguetes' %}
+                            <i class="bi bi-balloon text-cyber-cyan" style="font-size: 4rem;"></i>
+                        {% elif categoria.nombre == 'Salud' %}
+                            <i class="bi bi-heart-pulse text-cyber-cyan" style="font-size: 4rem;"></i>
+                        {% else %}
+                            <i class="bi bi-folder text-cyber-cyan" style="font-size: 4rem;"></i>
+                        {% endif %}
+                    </div>
+                    
+                    <h3 class="text-cyber-cyan mb-2">{{ categoria.nombre }}</h3>
+                    
+                    {% if categoria.descripcion %}
+                    <p class="text-muted small mb-3">{{ categoria.descripcion|truncatechars:80 }}</p>
+                    {% endif %}
+                    
+                    <span class="badge bg-cyber-magenta fs-6">
+                        {{ categoria.num_productos }} productos
+                    </span>
+                </div>
+            </div>
+        </a>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="alert alert-cyber text-center">
+            <i class="bi bi-exclamation-triangle"></i>
+            <p class="mb-0">No hay categorías disponibles.</p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

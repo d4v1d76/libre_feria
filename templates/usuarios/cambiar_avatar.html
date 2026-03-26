@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}Cambiar Avatar - Libre_Feria{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card cyber-card">
+            <div class="card-body p-5">
+                <h2 class="text-cyber-magenta mb-4 text-center">
+                    <i class="bi bi-image"></i> Cambiar Avatar
+                </h2>
+                
+                <!-- Avatar Actual -->
+                <div class="text-center mb-4">
+                    {% if usuario.avatar %}
+                        <img src="{{ usuario.avatar.url }}" alt="Avatar actual" 
+                             class="rounded-circle border border-cyber-cyan" 
+                             style="width: 120px; height: 120px; object-fit: cover;">
+                    {% else %}
+                        <div class="rounded-circle bg-cyber-dark border border-cyber-cyan d-inline-flex align-items-center justify-content-center" 
+                             style="width: 120px; height: 120px;">
+                            <i class="bi bi-person-circle text-cyber-cyan" style="font-size: 4rem;"></i>
+                        </div>
+                    {% endif %}
+                    <p class="text-muted small mt-2">Avatar actual</p>
+                </div>
+                
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <div class="mb-4">
+                        <label for="id_avatar" class="form-label text-cyber-cyan small">Nuevo Avatar</label>
+                        {{ form.avatar }}
+                        {% if form.avatar.errors %}
+                            <div class="text-danger small">{{ form.avatar.errors.0 }}</div>
+                        {% endif %}
+                        <small class="text-muted d-block mt-1">
+                            <i class="bi bi-info-circle"></i> Formatos aceptados: JPG, PNG, GIF. Máximo 5MB.
+                        </small>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-cyber-magenta">
+                            <i class="bi bi-check-circle"></i> Guardar Avatar
+                        </button>
+                        <a href="{% url 'perfil' %}" class="btn btn-cyber">
+                            <i class="bi bi-x-circle"></i> Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

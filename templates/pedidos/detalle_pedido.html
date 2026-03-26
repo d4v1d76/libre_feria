@@ -1,0 +1,226 @@
+{% extends 'base.html' %}
+
+{% block title %}Detalle del Pedido - Libre_Feria{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <a href="{% url 'lista_pedidos' %}" class="btn btn-cyber">
+        <i class="bi bi-arrow-left"></i> Volver a Mis Pedidos
+    </a>
+</div>
+
+<div class="row">
+    <!-- Información del Pedido -->
+    <div class="col-lg-8">
+        <div class="card cyber-card mb-4">
+            <div class="card-header bg-cyber-dark border-bottom border-cyber-cyan">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <h3 class="text-cyber-magenta mb-0">
+                            <i class="bi bi-bag"></i> Pedido #{{ pedido.numero_pedido }}
+                        </h3>
+                    </div>
+                    <div class="col-auto">
+                        {% if pedido.estado == 'pendiente' %}
+                            <span class="badge bg-warning text-dark fs-6">Pendiente</span>
+                        {% elif pedido.estado == 'confirmado' %}
+                            <span class="badge bg-info fs-6">Confirmado</span>
+                        {% elif pedido.estado == 'enviado' %}
+                            <span class="badge bg-primary fs-6">Enviado</span>
+                        {% elif pedido.estado == 'entregado' %}
+                            <span class="badge bg-success fs-6">Entregado</span>
+                        {% elif pedido.estado == 'cancelado' %}
+                            <span class="badge bg-danger fs-6">Cancelado</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h5 class="text-cyber-cyan mb-3">Información del Cliente</h5>
+                        <p class="mb-1"><strong>Nombre:</strong> {{ pedido.id_usuario.get_full_name }}</p>
+                        <p class="mb-1"><strong>Email:</strong> {{ pedido.id_usuario.email }}</p>
+                        {% if pedido.id_usuario.telefono %}
+                        <p class="mb-1"><strong>Teléfono:</strong> {{ pedido.id_usuario.telefono }}</p>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <h5 class="text-cyber-cyan mb-3">Información de Envío</h5>
+                        <p class="mb-1"><strong>Dirección:</strong></p>
+                        <p class="text-muted">{{ pedido.direccion_envio }}</p>
+                    </div>
+                </div>
+                
+                <hr class="border-cyber-cyan">
+                
+                <h5 class="text-cyber-cyan mb-3">Productos</h5>
+                <div class="table-responsive">
+                    <table class="table table-dark">
+                        <thead>
+                            <tr>
+                                <th class="text-cyber-cyan">Producto</th>
+                                <th class="text-cyber-cyan text-center">Cantidad</th>
+                                <th class="text-cyber-cyan text-end">Precio Unit.</th>
+                                <th class="text-cyber-cyan text-end">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for detalle in detalles %}
+                            <tr>
+                                <td class="text-cyber-cyan">{{ detalle.id_producto.nombre }}</td>
+                                <td class="text-center">{{ detalle.cantidad }}</td>
+                                <td class="text-end text-cyber-cyan">${{ detalle.precio_unitario }}</td>
+                                <td class="text-end text-cyber-magenta fw-bold">${{ detalle.subtotal }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="3" class="text-end text-cyber-cyan fs-5">Total:</td>
+                                <td class="text-end text-cyber-magenta fs-4 fw-bold">${{ pedido.total }}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Línea de tiempo del estado -->
+        <div class="card cyber-card">
+            <div class="card-body">
+                <h5 class="text-cyber-cyan mb-4">
+                    <i class="bi bi-timeline"></i> Estado del Pedido
+                </h5>
+                <div class="timeline">
+                    <div class="d-flex mb-3">
+                        <div class="me-3">
+                            <div class="rounded-circle bg-cyber-cyan d-flex align-items-center justify-content-center" style="width: 30px; height: 30px;">
+                                <i class="bi bi-check text-dark"></i>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="text-cyber-cyan mb-0 fw-bold">Pedido Creado</p>
+                            <small class="text-muted">{{ pedido.fecha_pedido|date:"d/m/Y H:i" }}</small>
+                        </div>
+                    </div>
+                    
+                    {% if pedido.estado != 'pendiente' %}
+                    <div class="d-flex mb-3">
+                        <div class="me-3">
+                            <div class="rounded-circle bg-cyber-cyan d-flex align-items-center justify-content-center" style="width: 30px; height: 30px;">
+                                <i class="bi bi-check text-dark"></i>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="text-cyber-cyan mb-0 fw-bold">Confirmado</p>
+                            <small class="text-muted">{{ pedido.fecha_actualizacion|date:"d/m/Y H:i" }}</small>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if pedido.estado == 'enviado' or pedido.estado == 'entregado' %}
+                    <div class="d-flex mb-3">
+                        <div class="me-3">
+                            <div class="rounded-circle bg-cyber-cyan d-flex align-items-center justify-content-center" style="width: 30px; height: 30px;">
+                                <i class="bi bi-check text-dark"></i>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="text-cyber-cyan mb-0 fw-bold">Enviado</p>
+                            <small class="text-muted">{{ pedido.fecha_actualizacion|date:"d/m/Y H:i" }}</small>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if pedido.estado == 'entregado' %}
+                    <div class="d-flex mb-3">
+                        <div class="me-3">
+                            <div class="rounded-circle bg-success d-flex align-items-center justify-content-center" style="width: 30px; height: 30px;">
+                                <i class="bi bi-check text-white"></i>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="text-success mb-0 fw-bold">Entregado</p>
+                            <small class="text-muted">{{ pedido.fecha_actualizacion|date:"d/m/Y H:i" }}</small>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if pedido.estado == 'cancelado' %}
+                    <div class="d-flex mb-3">
+                        <div class="me-3">
+                            <div class="rounded-circle bg-danger d-flex align-items-center justify-content-center" style="width: 30px; height: 30px;">
+                                <i class="bi bi-x text-white"></i>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="text-danger mb-0 fw-bold">Cancelado</p>
+                            <small class="text-muted">{{ pedido.fecha_actualizacion|date:"d/m/Y H:i" }}</small>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Acciones -->
+    <div class="col-lg-4">
+        <div class="card cyber-card mb-4">
+            <div class="card-body">
+                <h5 class="text-cyber-cyan mb-4">Resumen</h5>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Fecha del Pedido</span>
+                    <span class="text-cyber-cyan">{{ pedido.fecha_pedido|date:"d/m/Y" }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Hora</span>
+                    <span class="text-cyber-cyan">{{ pedido.fecha_pedido|date:"H:i" }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Items</span>
+                    <span class="text-cyber-cyan">{{ detalles.count }}</span>
+                </div>
+                <hr class="border-cyber-cyan">
+                <div class="d-flex justify-content-between mb-3">
+                    <span class="text-cyber-cyan fs-5">Total Pagado</span>
+                    <span class="text-cyber-magenta fs-4 fw-bold">${{ pedido.total }}</span>
+                </div>
+                
+                {% if pedido.estado == 'pendiente' %}
+                <form action="{% url 'cancelar_pedido' pedido.pk %}" method="post" class="d-grid">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-danger">
+                        <i class="bi bi-x-circle"></i> Cancelar Pedido
+                    </button>
+                </form>
+                <p class="text-muted small mt-2 text-center">
+                    <i class="bi bi-info-circle"></i> Puedes cancelar tu pedido mientras esté pendiente
+                </p>
+                {% elif pedido.estado == 'entregado' %}
+                <button class="btn btn-cyber w-100" disabled>
+                    <i class="bi bi-check-circle"></i> Pedido Completado
+                </button>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Contacto -->
+        <div class="card cyber-card">
+            <div class="card-body">
+                <h6 class="text-cyber-cyan mb-3">
+                    <i class="bi bi-headset"></i> ¿Necesitas Ayuda?
+                </h6>
+                <p class="text-muted small mb-2">
+                    Si tienes problemas con tu pedido, contáctanos:
+                </p>
+                <ul class="list-unstyled text-muted small">
+                    <li><i class="bi bi-envelope text-cyber-cyan"></i> soporte@libreferia.cl</li>
+                    <li><i class="bi bi-telephone text-cyber-cyan"></i> +56 2 2123 4567</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
